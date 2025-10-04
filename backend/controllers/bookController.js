@@ -30,14 +30,14 @@ const addBook = async (req, res) => {
 };
 
 // @desc    Get all books with pagination, search, and filtering
-// @route   GET /api/books?page=1&search=query&genre=genre
+// @route   GET /api/books?page=1&search=query&genre=genre&addedBy=userId
 // @access  Public
 const getBooks = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = 5;
     const skip = (page - 1) * limit;
-    const { search, genre } = req.query;
+    const { search, genre, addedBy } = req.query;
 
     // Build query object
     let query = {};
@@ -53,6 +53,11 @@ const getBooks = async (req, res) => {
     // Add genre filter
     if (genre) {
       query.genre = { $regex: genre, $options: 'i' };
+    }
+
+    // Add addedBy filter for user-specific books
+    if (addedBy) {
+      query.addedBy = addedBy;
     }
 
     // Get books with filters
@@ -73,6 +78,7 @@ const getBooks = async (req, res) => {
       filters: {
         search: search || null,
         genre: genre || null,
+        addedBy: addedBy || null,
       },
     });
   } catch (error) {

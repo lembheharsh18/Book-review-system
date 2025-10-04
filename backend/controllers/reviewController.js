@@ -64,6 +64,30 @@ const addReview = async (req, res) => {
   }
 };
 
+// @desc    Get all reviews by a specific user
+// @route   GET /api/books/reviews/user/:userId
+// @access  Protected
+const getUserReviews = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // Check if the user is requesting their own reviews or is admin
+    if (req.user._id.toString() !== userId) {
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
+    // Find all reviews by the user
+    const reviews = await Review.find({ userId })
+      .populate('bookId', 'title author genre description')
+      .sort({ createdAt: -1 }); // Sort by newest first
+
+    res.json(reviews);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   addReview,
+  getUserReviews,
 };

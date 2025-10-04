@@ -7,7 +7,7 @@ const {
   updateBook,
   deleteBook,
 } = require('../controllers/bookController');
-const { addReview } = require('../controllers/reviewController');
+const { addReview, getUserReviews } = require('../controllers/reviewController');
 const { protect } = require('../middleware/authMiddleware');
 
 // @route   GET /api/books
@@ -39,5 +39,10 @@ router.delete('/:id', protect, deleteBook);
 // @desc    Add a review for a book
 // @access  Protected
 router.post('/:id/reviews', protect, addReview);
+
+// @route   GET /api/books/reviews/user/:userId
+// @desc    Get all reviews by a specific user
+// @access  Protected
+router.get('/reviews/user/:userId', protect, getUserReviews);
 
 module.exports = router;

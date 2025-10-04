@@ -2,24 +2,24 @@ import { Link } from 'react-router-dom';
 
 const BookCard = ({ book }) => {
   return (
-    <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300">
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden hover:shadow-xl transition-all duration-300">
       <div className="p-6">
-        <h3 className="text-xl font-bold text-gray-900 mb-2 line-clamp-1">
+        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-2 line-clamp-1 transition-colors">
           {book.title}
         </h3>
-        <p className="text-sm text-gray-600 mb-3">
+        <p className="text-sm text-gray-600 dark:text-gray-400 mb-3 transition-colors">
           by <span className="font-medium">{book.author}</span>
         </p>
         
-        <p className="text-gray-700 text-sm mb-4 line-clamp-3">
+        <p className="text-gray-700 dark:text-gray-300 text-sm mb-4 line-clamp-3 transition-colors">
           {book.description}
         </p>
         
         <div className="flex items-center justify-between mb-4">
-          <span className="inline-block bg-blue-100 text-blue-800 text-xs px-3 py-1 rounded-full font-semibold">
+          <span className="inline-block bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 text-xs px-3 py-1 rounded-full font-semibold transition-colors">
             {book.genre}
           </span>
-          <span className="text-gray-500 text-sm">{book.year}</span>
+          <span className="text-gray-500 dark:text-gray-400 text-sm transition-colors">{book.year}</span>
         </div>
 
         {book.averageRating > 0 && (
@@ -31,8 +31,8 @@ const BookCard = ({ book }) => {
                   className={`w-5 h-5 ${
                     index < Math.round(book.averageRating)
                       ? 'text-yellow-400'
-                      : 'text-gray-300'
-                  }`}
+                      : 'text-gray-300 dark:text-gray-600'
+                  } transition-colors`}
                   fill="currentColor"
                   viewBox="0 0 20 20"
                 >
@@ -40,7 +40,7 @@ const BookCard = ({ book }) => {
                 </svg>
               ))}
             </div>
-            <span className="ml-2 text-sm text-gray-600">
+            <span className="ml-2 text-sm text-gray-600 dark:text-gray-400 transition-colors">
               ({book.numReviews} {book.numReviews === 1 ? 'review' : 'reviews'})
             </span>
           </div>
@@ -48,7 +48,7 @@ const BookCard = ({ book }) => {
 
         <Link
           to={`/book/${book._id}`}
-          className="block w-full text-center bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors duration-200"
+          className="block w-full text-center bg-blue-600 dark:bg-blue-700 text-white py-2 px-4 rounded-md hover:bg-blue-700 dark:hover:bg-blue-800 transition-colors duration-200"
         >
           View Details
         </Link>

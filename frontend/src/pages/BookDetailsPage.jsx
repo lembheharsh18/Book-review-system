@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const BookDetailsPage = () => {
   const { id } = useParams();
-  const { user, token } = useAuth();
+  const { user } = useAuth();
 
   const [book, setBook] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -26,7 +26,7 @@ const BookDetailsPage = () => {
       try {
         setLoading(true);
         setError('');
-        const response = await axios.get(`http://localhost:5000/api/books/${id}`);
+        const response = await api.get(`/api/books/${id}`);
         setBook(response.data.book);
         setReviews(response.data.reviews);
         setLoading(false);
@@ -48,14 +48,9 @@ const BookDetailsPage = () => {
     setSubmitting(true);
 
     try {
-      const response = await axios.post(
-        `http://localhost:5000/api/books/${id}/reviews`,
-        { rating, reviewText },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
+      const response = await api.post(
+        `/api/books/${id}/reviews`,
+        { rating, reviewText }
       );
 
       // Add new review to the list

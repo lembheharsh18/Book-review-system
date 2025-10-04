@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 
 const ProfilePage = () => {
   const navigate = useNavigate();
-  const { user, logout, token } = useAuth();
+  const { user, logout } = useAuth();
 
   const [userBooks, setUserBooks] = useState([]);
   const [userReviews, setUserReviews] = useState([]);
@@ -15,26 +15,20 @@ const ProfilePage = () => {
 
   useEffect(() => {
     const fetchUserData = async () => {
-      if (!user || !token) return;
+      if (!user) return;
 
       try {
         setLoading(true);
         setError('');
 
         // Fetch user's books
-        const booksResponse = await axios.get(
-          `http://localhost:5000/api/books?addedBy=${user._id}`,
-          {
-            headers: { Authorization: `Bearer ${token}` }
-          }
+        const booksResponse = await api.get(
+          `/api/books?addedBy=${user._id}`
         );
 
         // Fetch user's reviews
-        const reviewsResponse = await axios.get(
-          `http://localhost:5000/api/books/reviews/user/${user._id}`,
-          {
-            headers: { Authorization: `Bearer ${token}` }
-          }
+        const reviewsResponse = await api.get(
+          `/api/books/reviews/user/${user._id}`
         );
 
         setUserBooks(booksResponse.data.books || []);
@@ -48,7 +42,7 @@ const ProfilePage = () => {
     };
 
     fetchUserData();
-  }, [user, token]);
+  }, [user]);
 
   const handleLogout = () => {
     logout();

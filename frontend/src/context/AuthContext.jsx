@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import api from '../services/api';
 
 const AuthContext = createContext();
 
@@ -16,8 +16,7 @@ export const AuthProvider = ({ children }) => {
     if (storedUser && storedToken) {
       setUser(JSON.parse(storedUser));
       setToken(storedToken);
-      // Set axios default authorization header
-      axios.defaults.headers.common['Authorization'] = `Bearer ${storedToken}`;
+      // Token will be automatically added by the API interceptor
     }
     setLoading(false);
   }, []);
@@ -25,7 +24,7 @@ export const AuthProvider = ({ children }) => {
   // Login function
   const login = async (email, password) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/users/login', {
+      const response = await api.post('/api/users/login', {
         email,
         password,
       });
@@ -40,8 +39,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('user', JSON.stringify(userData));
       localStorage.setItem('token', newToken);
 
-      // Set axios default authorization header
-      axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+      // Token will be automatically added by the API interceptor
 
       return { success: true, data: response.data };
     } catch (error) {
@@ -54,7 +52,7 @@ export const AuthProvider = ({ children }) => {
   // Signup function
   const signup = async (name, email, password) => {
     try {
-      const response = await axios.post('http://localhost:5000/api/users/register', {
+      const response = await api.post('/api/users/register', {
         name,
         email,
         password,
@@ -70,8 +68,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.setItem('user', JSON.stringify(userData));
       localStorage.setItem('token', newToken);
 
-      // Set axios default authorization header
-      axios.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+      // Token will be automatically added by the API interceptor
 
       return { success: true, data: response.data };
     } catch (error) {
@@ -91,8 +88,7 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
 
-    // Remove axios default authorization header
-    delete axios.defaults.headers.common['Authorization'];
+    // Token removal will be handled by the API interceptor
   };
 
   const value = {

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
-import { useAuth } from '../hooks/useAuth';
+import api from '../services/api';
 
 const AddBookPage = () => {
   const [formData, setFormData] = useState({
@@ -15,7 +14,7 @@ const AddBookPage = () => {
   const [error, setError] = useState('');
 
   const navigate = useNavigate();
-  const { token } = useAuth();
+  // Token will be automatically added by the API interceptor
 
   const handleChange = (e) => {
     setFormData({
@@ -30,17 +29,13 @@ const AddBookPage = () => {
     setError('');
 
     try {
-      const response = await axios.post(
-        'http://localhost:5000/api/books',
+      const response = await api.post(
+        '/api/books',
         {
           ...formData,
           year: parseInt(formData.year)
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
         }
+        // Headers including Authorization will be automatically added by the interceptor
       );
 
       console.log('Book created:', response.data);

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../services/api';
 import BookCard from '../components/BookCard';
 import ProfileDropdown from '../components/ProfileDropdown';
 import { useAuth } from '../hooks/useAuth';
@@ -54,8 +54,8 @@ const HomePage = () => {
       if (search.trim()) params.append('search', search.trim());
       if (genre) params.append('genre', genre);
       
-      const response = await axios.get(
-        `http://localhost:5000/api/books?${params.toString()}`
+      const response = await api.get(
+        `/api/books?${params.toString()}`
       );
       
       setBooks(response.data.books);

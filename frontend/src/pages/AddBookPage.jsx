@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import { useAuth } from '../hooks/useAuth';
 
 const AddBookPage = () => {
   const [formData, setFormData] = useState({
@@ -8,8 +11,11 @@ const AddBookPage = () => {
     genre: '',
     year: '',
   });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-//   const navigate = useNavigate();
+  const navigate = useNavigate();
+  const { token } = useAuth();
 
   const handleChange = (e) => {
     setFormData({
@@ -20,13 +26,46 @@ const AddBookPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    // TODO: Add book creation API call here
-    console.log('Add Book:', formData);
+    setLoading(true);
+    setError('');
+
+    try {
+      const response = await axios.post(
+        'http://localhost:5000/api/books',
+        {
+          ...formData,
+          year: parseInt(formData.year)
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      console.log('Book created:', response.data);
+      // Redirect to home page after successful creation
+      navigate('/');
+    } catch (error) {
+      setError(
+        error.response?.data?.message || 'Failed to add book. Please try again.'
+      );
+      console.error('Error adding book:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-2xl">
       <h1 className="text-3xl font-bold mb-6">Add New Book</h1>
+      
+      {error && (
+        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+          {error}
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="block mb-2">Title</label>
@@ -85,9 +124,14 @@ const AddBookPage = () => {
         </div>
         <button
           type="submit"
-          className="w-full bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600"
+          disabled={loading}
+          className={`w-full px-4 py-2 rounded text-white ${
+            loading
+              ? 'bg-blue-400 cursor-not-allowed'
+              : 'bg-blue-500 hover:bg-blue-600'
+          }`}
         >
-          Add Book
+          {loading ? 'Adding Book...' : 'Add Book'}
         </button>
       </form>
     </div>

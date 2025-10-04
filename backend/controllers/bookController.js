@@ -29,28 +29,51 @@ const addBook = async (req, res) => {
   }
 };
 
-// @desc    Get all books with pagination
-// @route   GET /api/books?page=1
+// @desc    Get all books with pagination, search, and filtering
+// @route   GET /api/books?page=1&search=query&genre=genre
 // @access  Public
 const getBooks = async (req, res) => {
   try {
     const page = parseInt(req.query.page) || 1;
     const limit = 5;
     const skip = (page - 1) * limit;
+    const { search, genre } = req.query;
 
-    const books = await Book.find()
+    // Build query object
+    let query = {};
+
+    // Add search functionality - search in title and author
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { author: { $regex: search, $options: 'i' } }
+      ];
+    }
+
+    // Add genre filter
+    if (genre) {
+      query.genre = { $regex: genre, $options: 'i' };
+    }
+
+    // Get books with filters
+    const books = await Book.find(query)
       .populate('addedBy', 'name email')
       .limit(limit)
       .skip(skip)
       .sort({ createdAt: -1 });
 
-    const total = await Book.countDocuments();
+    // Get total count with the same filters
+    const total = await Book.countDocuments(query);
 
     res.json({
       books,
       currentPage: page,
       totalPages: Math.ceil(total / limit),
       totalBooks: total,
+      filters: {
+        search: search || null,
+        genre: genre || null,
+      },
     });
   } catch (error) {
     res.status(500).json({ message: error.message });

@@ -11,17 +11,52 @@ const HomePage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalBooks, setTotalBooks] = useState(0);
+  
+  // Search and filter states
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedGenre, setSelectedGenre] = useState('');
 
   const { user, logout } = useAuth();
 
-  // Fetch books from API
-  const fetchBooks = async (page = 1) => {
+  // Common genres for the dropdown
+  const genres = [
+    'Love',
+    'Fiction',
+    'Non-Fiction',
+    'Mystery',
+    'Thriller',
+    'Romance',
+    'Science Fiction',
+    'Fantasy',
+    'Biography',
+    'History',
+    'Self-Help',
+    'Business',
+    'Technology',
+    'Health',
+    'Travel',
+    'Children',
+    'Young Adult',
+    'Horror',
+    'Comedy',
+  ];
+
+  // Fetch books from API with search and filter parameters
+  const fetchBooks = async (page = 1, search = '', genre = '') => {
     try {
       setLoading(true);
       setError('');
+      
+      // Build query parameters
+      const params = new URLSearchParams();
+      params.append('page', page);
+      if (search.trim()) params.append('search', search.trim());
+      if (genre) params.append('genre', genre);
+      
       const response = await axios.get(
-        `http://localhost:5000/api/books?page=${page}`
+        `http://localhost:5000/api/books?${params.toString()}`
       );
+      
       setBooks(response.data.books);
       setCurrentPage(response.data.currentPage);
       setTotalPages(response.data.totalPages);
@@ -35,12 +70,28 @@ const HomePage = () => {
   };
 
   useEffect(() => {
-    fetchBooks(1);
-  }, []);
+    fetchBooks(1, searchTerm, selectedGenre);
+  }, [searchTerm, selectedGenre]);
 
   const handlePageChange = (page) => {
-    fetchBooks(page);
+    fetchBooks(page, searchTerm, selectedGenre);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSearchChange = (e) => {
+    setSearchTerm(e.target.value);
+    setCurrentPage(1); // Reset to first page when searching
+  };
+
+  const handleGenreChange = (e) => {
+    setSelectedGenre(e.target.value);
+    setCurrentPage(1); // Reset to first page when filtering
+  };
+
+  const clearFilters = () => {
+    setSearchTerm('');
+    setSelectedGenre('');
+    setCurrentPage(1);
   };
 
   const handleLogout = () => {
@@ -114,6 +165,71 @@ const HomePage = () => {
           <p className="text-gray-600">
             {totalBooks} {totalBooks === 1 ? 'book' : 'books'} available
           </p>
+        </div>
+
+        {/* Search and Filter Section */}
+        <div className="bg-white rounded-lg shadow-md p-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* Search Input */}
+            <div className="md:col-span-2">
+              <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-2">
+                Search Books
+              </label>
+              <input
+                id="search"
+                type="text"
+                placeholder="Search by title or author..."
+                value={searchTerm}
+                onChange={handleSearchChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+
+            {/* Genre Filter */}
+            <div>
+              <label htmlFor="genre" className="block text-sm font-medium text-gray-700 mb-2">
+                Filter by Genre
+              </label>
+              <select
+                id="genre"
+                value={selectedGenre}
+                onChange={handleGenreChange}
+                className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              >
+                <option value="">All Genres</option>
+                {genres.map((genre) => (
+                  <option key={genre} value={genre}>
+                    {genre}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Active Filters and Clear Button */}
+          {(searchTerm || selectedGenre) && (
+            <div className="mt-4 flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <span className="text-sm text-gray-600">Active filters:</span>
+                {searchTerm && (
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                    Search: "{searchTerm}"
+                  </span>
+                )}
+                {selectedGenre && (
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    Genre: {selectedGenre}
+                  </span>
+                )}
+              </div>
+              <button
+                onClick={clearFilters}
+                className="text-sm text-red-600 hover:text-red-800 font-medium"
+              >
+                Clear All Filters
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Loading State */}
